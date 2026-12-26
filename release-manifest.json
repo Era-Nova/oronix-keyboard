@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-26T11:00:05Z",
+  "id": "keybridge",
+  "packageName": "today.honkai.oronix.keybridge",
+  "versionCode": 27,
+  "versionName": "1.0.0",
+  "sha256": "85a9d7d3cb91fc5fec0afc0909e14ec6058e1218df5e50ab546a91b8e1a73ece",
+  "sizeBytes": 41757,
+  "apkUrl": "https://github.com/Era-Nova/oronix-keyboard/releases/download/v1.0.0/oronix-keybridge-v1.0.0.apk",
+  "releaseUrl": "https://github.com/Era-Nova/oronix-keyboard/releases/tag/v1.0.0",
+  "minHostVersionCode": 27,
+  "protocolVersion": 1,
+  "date": "2026-12-26",
+  "summary": {
+    "en": "Initial standalone Oronix KeyBridge release (zero-network, R8-shrunk, IPC v1)",
+    "zh-CN": "Oronix KeyBridge 独立仓库首个正式版本（零网络权限、R8 精简构建、IPC v1）"
+  }
+}
