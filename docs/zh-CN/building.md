@@ -135,7 +135,7 @@ make clean
   - 执行 `./tools/check-arch.sh` 与 `make test`，以 `ORONIX_MAIN_APK=""` 同步构建并验签 `release` 与 `debug` APK（非 PR 且配置密钥时使用正式密钥签名，PR 使用调试密钥），并上传产物保留 14 天。
 - **正式 Tag 发版与 RC 预发布（[`.github/workflows/release.yml`](../../.github/workflows/release.yml)）**：
   - 推送 `v*` 标签触发：带 `-` 后缀的标签（如 `v1.0.1-rc1`）自动发布 GitHub **Pre-release**（`--prerelease`）并推送至 Telegram 开发群组（`#oronix_keyboard #prerelease`）；正式标签（如 `v1.0.1`）发布正式 Release（`Latest`）并推送至频道（`#oronix_keyboard #release`）与开发群组（`#oronix_keyboard #debug`）。
-  - 校验标签与 `AndroidManifest.xml` 一致性、检查签名 Secrets、运行 `./tools/check-arch.sh` + `make test`、签名构建 `oronix-keybridge-<tag>.apk` 与 `oronix-keybridge-<tag>-debug.apk`、生成 `.sha256`、仅提取 [`CHANGELOG.md`](../../CHANGELOG.md) 一级概括项（RC 阶段自动回退为按 `feat`/`fix` 分组的提交记录）、发布 GitHub Release（`Oronix KeyBridge <tag>`），并在 Actions Step Summary 中输出可直接粘贴进 `updates-v1.json` 的 `"keybridge"` JSON 片段。
+  - 校验标签与 `AndroidManifest.xml` 一致性、检查签名 Secrets、运行 `./tools/check-arch.sh` + `make test` + `tools/test_gen_release_manifest.py`、签名构建 `oronix-keybridge-<tag>.apk` 与 `oronix-keybridge-<tag>-debug.apk`、生成 `.sha256` 与 `release-manifest.json`（`tools/gen-release-manifest.py`）、仅提取 [`CHANGELOG.md`](../../CHANGELOG.md) 一级概括项（RC 阶段自动回退为按 `feat`/`fix` 分组的提交记录）、发布 GitHub Release（`Oronix KeyBridge <tag>`）并附带 `release-manifest.json`，正式标签自动带防降级校验推送单提交孤立分支 `release-meta`，并在 Actions Step Summary 中输出旧版 `updates-v1.json` 兜底片段。
 
 ### 发版与目录更新清单
 
@@ -145,7 +145,5 @@ make clean
    ```bash
    ./tools/check-arch.sh && make test && make apk && make check-sync
    ```
-4. 打 `vX.Y.Z` 标签并推送，触发 `.github/workflows/release.yml`。
-5. 从 GitHub Actions 运行摘要中复制生成的 `"keybridge"` JSON 片段，更新至 `Era-Nova/oronix-packages` 的 `catalog/updates-v1.json`。
-   > [!NOTE]
-   > 在将 `updates-v1.json` 指向 `https://github.com/Era-Nova/oronix-keyboard/...` 之前，请先确认 `Era-Nova/oronix` 的 `UpdateManifestLogic` 白名单已放行 `https://github.com/Era-Nova/`（详见 [`AGENTS.md`](../../AGENTS.md)）。
+4. 打 `vX.Y.Z` 标签并推送，触发 `.github/workflows/release.yml`——正式标签会自动推送 `release-meta/release-manifest.json` 供 `Oronix >= 0.5.10` 直连发现。
+5. *（仅旧版 `Oronix <= v0.5.9` 兼容可选）*：从 GitHub Actions 运行摘要复制 `"keybridge"` JSON 片段更新至 `Era-Nova/oronix-packages/catalog/updates-v1.json`。

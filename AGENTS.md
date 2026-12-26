@@ -40,7 +40,7 @@ All 5 static gates in `./tools/check-arch.sh` and all 7 binary gates in `tools/v
 8. **RC Pre-release ("打预发布") & Formal Release ("发正式版") workflow**:
    - Rolling `prerelease` tags are retired; all pre-releases use SemVer RC tags `vX.Y.Z-rcN` targeting the **next** version (e.g., `v1.0.1-rc1` → `v1.0.1`).
    - Increment `android:versionCode` monotonically (+1 on every RC and +1 again on the final release) and set `android:versionName="X.Y.Z-rcN"` in `AndroidManifest.xml`; skip `CHANGELOG.md` (commit-log fallback is automatic) and skip `updates-v1.json` for RCs. Pushing `vX.Y.Z-rcN` publishes a GitHub Pre-release (`--prerelease`) and delivers `#oronix_keyboard #prerelease` to the Telegram dev group.
-   - Formal `vX.Y.Z` tags publish to GitHub Release (`Latest`), Telegram channel (`#oronix_keyboard #release` + Release APK), Telegram dev group (`#oronix_keyboard #debug` + Debug APK), and print the `updates-v1.json` snippet in Actions Step Summary.
+   - Formal `vX.Y.Z` tags attach `release-manifest.json` to GitHub Release (`Latest`), automatically publish the single-commit orphan `release-meta` branch (with anti-downgrade guard and masked `GITHUB_TOKEN` env auth) for single-hop discovery in `Oronix >= 0.5.10`, deliver to Telegram channel (`#oronix_keyboard #release` + Release APK) & dev group (`#oronix_keyboard #debug` + Debug APK), and print the legacy `updates-v1.json` snippet in Actions Step Summary.
 
 ---
 
@@ -71,10 +71,12 @@ oronix-keyboard/
 │   ├── check-arch.sh                             # 5-point static architecture & manifest/a11y hygiene gate
 │   ├── sign-apk.sh                               # Signing chain (env -> ./keystore.properties -> ../wmdroid -> debug)
 │   ├── verify-apk.py                             # Pure-Python 7-point binary / DEX / a11y / signer gate
+│   ├── gen-release-manifest.py                   # Schema v1 release-meta manifest generator & anti-downgrade guard
+│   ├── test_gen_release_manifest.py              # Offline unit tests for release-manifest.json generation
 │   └── check-contract-sync.sh                    # Optional byte-level diff check against ../wmdroid
 ├── .github/
 │   ├── actions/setup-android/action.yml          # Composite JDK 21 + Android SDK (no NDK) setup
-│   └── workflows/{ci.yml,release.yml}            # CI + tagged RC/stable release w/ updates-v1.json snippet
+│   └── workflows/{ci.yml,release.yml}            # CI + tagged RC/stable release w/ release-meta auto-publish
 └── docs/                                         # Bilingual security/protocol & building guides (EN + zh-CN)
 ```
 
@@ -103,6 +105,9 @@ The 4 vendored contract files (`CompanionPackageVerifier.java`, `KeyBridgeLogic.
 
 # Pure-JVM unit tests (JDK 11+ only, no android.jar)
 make test
+
+# Release manifest generator unit tests
+python3 -m unittest tools/test_gen_release_manifest.py -v
 
 # Build release APK (R8 shrunk) + run 7-point binary & signer gate
 make apk

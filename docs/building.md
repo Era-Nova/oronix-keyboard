@@ -135,7 +135,7 @@ Run `make check-sync` (invoking [`tools/check-contract-sync.sh`](../tools/check-
   - Runs `./tools/check-arch.sh` and `make test`, builds and verifies both `release` and `debug` APKs (`ORONIX_MAIN_APK=""`, signed with release secrets on non-PR pushes or debug keystore on PRs), and uploads APK artifacts for 14 days.
 - **Tagged Release & RC Pre-release ([`.github/workflows/release.yml`](../.github/workflows/release.yml))**:
   - Triggers on `v*` tags: tags containing `-` (such as `v1.0.1-rc1`) automatically publish a GitHub **Pre-release** (`--prerelease`) delivered to the Telegram dev group (`#oronix_keyboard #prerelease`); stable tags (`v1.0.1`) publish the formal Release (`Latest`) delivered to the Telegram channel (`#oronix_keyboard #release`) and dev group (`#oronix_keyboard #debug`).
-  - Validates tag vs `AndroidManifest.xml`, verifies signing secrets, runs `./tools/check-arch.sh` + `make test`, builds and verifies `oronix-keybridge-<tag>.apk` and `oronix-keybridge-<tag>-debug.apk`, generates `.sha256` checksums, extracts top-level summary bullets from [`CHANGELOG.md`](../CHANGELOG.md) (with grouped commit-log fallback for RCs), publishes the GitHub Release (`Oronix KeyBridge <tag>`), and prints a ready-to-paste `updates-v1.json` `"keybridge"` snippet in the workflow Step Summary.
+  - Validates tag vs `AndroidManifest.xml`, verifies signing secrets, runs `./tools/check-arch.sh` + `make test` + `tools/test_gen_release_manifest.py`, builds and verifies `oronix-keybridge-<tag>.apk` and `oronix-keybridge-<tag>-debug.apk`, generates `.sha256` checksums and `release-manifest.json` (`tools/gen-release-manifest.py`), extracts top-level summary bullets from [`CHANGELOG.md`](../CHANGELOG.md) (with grouped commit-log fallback for RCs), publishes the GitHub Release (`Oronix KeyBridge <tag>`) with `release-manifest.json` attached, automatically updates the single-commit orphan `release-meta` branch on stable tags (with anti-downgrade protection), and prints a legacy `updates-v1.json` `"keybridge"` fallback snippet in Step Summary.
 
 ### Release & Catalog Publishing Checklist
 
@@ -145,7 +145,5 @@ Run `make check-sync` (invoking [`tools/check-contract-sync.sh`](../tools/check-
    ```bash
    ./tools/check-arch.sh && make test && make apk && make check-sync
    ```
-4. Tag `vX.Y.Z` and push the tag to trigger `.github/workflows/release.yml`.
-5. Open the completed GitHub Actions run summary, copy the generated `"keybridge"` JSON block, and update `catalog/updates-v1.json` in `Era-Nova/oronix-packages`.
-   > [!NOTE]
-   > Before pointing `updates-v1.json` at `https://github.com/Era-Nova/oronix-keyboard/...`, verify that `UpdateManifestLogic` in `Era-Nova/oronix` allows `https://github.com/Era-Nova/` (see [`AGENTS.md`](../AGENTS.md)).
+4. Tag `vX.Y.Z` and push the tag to trigger `.github/workflows/release.yml` — stable tags automatically publish `release-meta/release-manifest.json` for `Oronix >= 0.5.10`.
+5. *(Legacy fallback only, for `Oronix <= v0.5.9`)*: optionally copy the `"keybridge"` JSON block from the GitHub Actions run summary into `Era-Nova/oronix-packages/catalog/updates-v1.json`.
