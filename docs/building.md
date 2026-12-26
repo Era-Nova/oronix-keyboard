@@ -130,14 +130,12 @@ Run `make check-sync` (invoking [`tools/check-contract-sync.sh`](../tools/check-
 ### GitHub Actions Workflows
 
 - **Composite Action ([`.github/actions/setup-android/action.yml`](../.github/actions/setup-android/action.yml))**: sets up Temurin JDK 21 and locates Android SDK `build-tools` (`aapt2`, `d8`, `d8.jar`, `dexdump`, `zipalign`, `apksigner`) and `android.jar` with **zero NDK**.
-- **CI & Rolling Pre-release ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml))**:
+- **CI ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml))**:
   - Triggers on push/PR to `main` / `master` and `workflow_dispatch`.
-  - Runs `./tools/check-arch.sh` and `make test`, then builds and verifies both `release` and `debug` APKs (`ORONIX_MAIN_APK=""`).
-  - On non-PR builds with signing secrets configured (`KEYSTORE_BASE64`, `KEY_ALIAS`, `KEYSTORE_PASS`, optional `KEY_PASS`, optional repository variable `EXPECTED_SIGNER_SHA256`), signs with the release keystore and publishes a rolling `prerelease` GitHub Release (`oronix-keybridge-prerelease.apk`, `oronix-keybridge-prerelease-debug.apk`, and `.sha256` files).
-  - On PRs or without secrets, builds both variants with a debug keystore (`EXPECTED_SIGNER_SHA256=""`) and uploads artifacts for 14 days.
-- **Tagged Release ([`.github/workflows/release.yml`](../.github/workflows/release.yml))**:
-  - Triggers on `v*` tags (supports pre-release suffixes like `v1.0.0-rc1` matching manifest `versionName="1.0.0"`).
-  - Validates tag vs `AndroidManifest.xml`, verifies signing secrets, runs `./tools/check-arch.sh` + `make test`, builds and verifies `oronix-keybridge-<tag>.apk` and `oronix-keybridge-<tag>-debug.apk`, generates `.sha256` checksums, extracts release notes from [`CHANGELOG.md`](../CHANGELOG.md) (with commit-log fallback), publishes the GitHub Release (`Oronix KeyBridge <tag>`), and prints a ready-to-paste `updates-v1.json` `"keybridge"` snippet in the workflow Step Summary.
+  - Runs `./tools/check-arch.sh` and `make test`, builds and verifies both `release` and `debug` APKs (`ORONIX_MAIN_APK=""`, signed with release secrets on non-PR pushes or debug keystore on PRs), and uploads APK artifacts for 14 days.
+- **Tagged Release & RC Pre-release ([`.github/workflows/release.yml`](../.github/workflows/release.yml))**:
+  - Triggers on `v*` tags: tags containing `-` (such as `v1.0.1-rc1`) automatically publish a GitHub **Pre-release** (`--prerelease`) delivered to the Telegram dev group (`#oronix_keyboard #prerelease`); stable tags (`v1.0.1`) publish the formal Release (`Latest`) delivered to the Telegram channel (`#oronix_keyboard #release`) and dev group (`#oronix_keyboard #debug`).
+  - Validates tag vs `AndroidManifest.xml`, verifies signing secrets, runs `./tools/check-arch.sh` + `make test`, builds and verifies `oronix-keybridge-<tag>.apk` and `oronix-keybridge-<tag>-debug.apk`, generates `.sha256` checksums, extracts top-level summary bullets from [`CHANGELOG.md`](../CHANGELOG.md) (with grouped commit-log fallback for RCs), publishes the GitHub Release (`Oronix KeyBridge <tag>`), and prints a ready-to-paste `updates-v1.json` `"keybridge"` snippet in the workflow Step Summary.
 
 ### Release & Catalog Publishing Checklist
 

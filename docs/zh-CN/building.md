@@ -130,14 +130,12 @@ make clean
 ### GitHub Actions 工作流
 
 - **组合 Action（[`.github/actions/setup-android/action.yml`](../../.github/actions/setup-android/action.yml)）**：安装 Temurin JDK 21 并自动定位 Android SDK `build-tools`（`aapt2`、`d8`、`d8.jar`、`dexdump`、`zipalign`、`apksigner`）与 `android.jar`，**零 NDK**。
-- **CI 与滚动预发布（[`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)）**：
+- **CI（[`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)）**：
   - 监听 `main` / `master` 的 push 与 PR 及 `workflow_dispatch`。
-  - 执行 `./tools/check-arch.sh` 与 `make test`，并以 `ORONIX_MAIN_APK=""` 同步构建并验签 `release` 与 `debug` APK。
-  - 在非 PR 且已配置签名密钥 Secrets（`KEYSTORE_BASE64`、`KEY_ALIAS`、`KEYSTORE_PASS`、可选 `KEY_PASS`、可选仓库变量 `EXPECTED_SIGNER_SHA256`）时使用正式密钥签名，并在 `main`/`master` 上自动更新滚动 `prerelease`（含 `oronix-keybridge-prerelease.apk`、`oronix-keybridge-prerelease-debug.apk` 与 `.sha256`）。
-  - 在 PR 或无 Secrets 时使用调试密钥构建两份 APK（`EXPECTED_SIGNER_SHA256=""`）并上传产物保留 14 天。
-- **正式 Tag 发版（[`.github/workflows/release.yml`](../../.github/workflows/release.yml)）**：
-  - 推送 `v*` 标签触发（支持 `v1.0.0-rc1` 等预发布后缀匹配 `versionName="1.0.0"`）。
-  - 校验标签与 `AndroidManifest.xml` 一致性、检查签名 Secrets、运行 `./tools/check-arch.sh` + `make test`、签名构建 `oronix-keybridge-<tag>.apk` 与 `oronix-keybridge-<tag>-debug.apk`、生成 `.sha256`、从 [`CHANGELOG.md`](../../CHANGELOG.md) 提取发版说明（支持提交记录兜底）、发布 GitHub Release（`Oronix KeyBridge <tag>`），并在 Actions Step Summary 中输出可直接粘贴进 `updates-v1.json` 的 `"keybridge"` JSON 片段。
+  - 执行 `./tools/check-arch.sh` 与 `make test`，以 `ORONIX_MAIN_APK=""` 同步构建并验签 `release` 与 `debug` APK（非 PR 且配置密钥时使用正式密钥签名，PR 使用调试密钥），并上传产物保留 14 天。
+- **正式 Tag 发版与 RC 预发布（[`.github/workflows/release.yml`](../../.github/workflows/release.yml)）**：
+  - 推送 `v*` 标签触发：带 `-` 后缀的标签（如 `v1.0.1-rc1`）自动发布 GitHub **Pre-release**（`--prerelease`）并推送至 Telegram 开发群组（`#oronix_keyboard #prerelease`）；正式标签（如 `v1.0.1`）发布正式 Release（`Latest`）并推送至频道（`#oronix_keyboard #release`）与开发群组（`#oronix_keyboard #debug`）。
+  - 校验标签与 `AndroidManifest.xml` 一致性、检查签名 Secrets、运行 `./tools/check-arch.sh` + `make test`、签名构建 `oronix-keybridge-<tag>.apk` 与 `oronix-keybridge-<tag>-debug.apk`、生成 `.sha256`、仅提取 [`CHANGELOG.md`](../../CHANGELOG.md) 一级概括项（RC 阶段自动回退为按 `feat`/`fix` 分组的提交记录）、发布 GitHub Release（`Oronix KeyBridge <tag>`），并在 Actions Step Summary 中输出可直接粘贴进 `updates-v1.json` 的 `"keybridge"` JSON 片段。
 
 ### 发版与目录更新清单
 

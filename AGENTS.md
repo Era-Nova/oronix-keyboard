@@ -37,6 +37,10 @@ All 5 static gates in `./tools/check-arch.sh` and all 7 binary gates in `tools/v
        - 细节 2
      ```
    - Top-level bullets (`- ...`) must be short, human-readable summaries (no long class lists or symbol dumps) because `.github/workflows/release.yml` and `oronix-tg-webhook` publish **only top-level bullets** to GitHub Releases and Telegram (stripping indented `  - ...` detail lines to avoid Telegram truncation). Keep deep implementation details in indented sub-bullets or `docs/`.
+8. **RC Pre-release ("打预发布") & Formal Release ("发正式版") workflow**:
+   - Rolling `prerelease` tags are retired; all pre-releases use SemVer RC tags `vX.Y.Z-rcN` targeting the **next** version (e.g., `v1.0.1-rc1` → `v1.0.1`).
+   - Increment `android:versionCode` monotonically (+1 on every RC and +1 again on the final release) and set `android:versionName="X.Y.Z-rcN"` in `AndroidManifest.xml`; skip `CHANGELOG.md` (commit-log fallback is automatic) and skip `updates-v1.json` for RCs. Pushing `vX.Y.Z-rcN` publishes a GitHub Pre-release (`--prerelease`) and delivers `#oronix_keyboard #prerelease` to the Telegram dev group.
+   - Formal `vX.Y.Z` tags publish to GitHub Release (`Latest`), Telegram channel (`#oronix_keyboard #release` + Release APK), Telegram dev group (`#oronix_keyboard #debug` + Debug APK), and print the `updates-v1.json` snippet in Actions Step Summary.
 
 ---
 
@@ -70,7 +74,7 @@ oronix-keyboard/
 │   └── check-contract-sync.sh                    # Optional byte-level diff check against ../wmdroid
 ├── .github/
 │   ├── actions/setup-android/action.yml          # Composite JDK 21 + Android SDK (no NDK) setup
-│   └── workflows/{ci.yml,release.yml}            # CI + rolling prerelease + tagged release w/ updates-v1.json snippet
+│   └── workflows/{ci.yml,release.yml}            # CI + tagged RC/stable release w/ updates-v1.json snippet
 └── docs/                                         # Bilingual security/protocol & building guides (EN + zh-CN)
 ```
 

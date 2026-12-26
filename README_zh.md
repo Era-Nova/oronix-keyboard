@@ -61,7 +61,7 @@
 系统要求：**Android 10+**（`API 29+`），并安装使用**同一签名证书**构建的 **[Oronix](https://github.com/Era-Nova/oronix)**（`today.honkai.oronix`）。
 
 1. **安装同签名 APK**：
-   - 从 [GitHub Releases](https://github.com/Era-Nova/oronix-keyboard/releases) 下载安装 `oronix-keybridge-v*.apk`（滚动预发布为 `oronix-keybridge-prerelease.apk`），或使用同一密钥从源码自行构建（见 [从源码构建](docs/zh-CN/building.md)）。
+   - 从 [GitHub Releases](https://github.com/Era-Nova/oronix-keyboard/releases) 下载安装 `oronix-keybridge-v*.apk`（正式版 `vX.Y.Z` 或 RC 预发布版 `vX.Y.Z-rcN`），或使用同一密钥从源码自行构建（见 [从源码构建](docs/zh-CN/building.md)）。
    - 官方发行版与 `Era-Nova/oronix` 共享同一正式签名证书，可直接覆盖升级原单体仓库 `Oronix <= v0.5.9` 随附的 KeyBridge（`versionCode 26` → `27+`）；签名不一致会在运行时被自动拒绝。
    - *（应用内组件中心）*待 `updates-v1.json` 发布且 Oronix 主程序 `UpdateManifestLogic` 的官方 URL 白名单放行 `https://github.com/Era-Nova/` 后，亦可在 **Oronix → 设置 → 扩展与组件** 中一键下载并完成同签名校验安装。
 2. **解锁 Android 13–15「受限设置」** *（侧载安装必需）*：
