@@ -52,10 +52,11 @@ jobs:
       - name: Set up JDK 21 & Android SDK
         uses: ./.github/actions/setup-android
 
-      - name: Run static architecture gate & pure-JVM tests
+      - name: Run static architecture gate, pure-JVM & manifest tests
         run: |
           ./tools/check-arch.sh
           make test
+          python3 -m unittest tools/test_gen_release_manifest.py -v
 
       - name: Build and sign release and debug APKs
         env:
@@ -93,7 +94,7 @@ jobs:
         if: always()
         run: rm -f "$RUNNER_TEMP/release.jks"
 
-      - name: Publish GitHub Release & generate updates-v1.json snippet
+      - name: Generate release manifest & publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -103,10 +104,18 @@ jobs:
           RELEASE_SHA="build/oronix-keybridge-${TAG}.apk.sha256"
           DEBUG_APK="build/oronix-keybridge-${TAG}-debug.apk"
           DEBUG_SHA="build/oronix-keybridge-${TAG}-debug.apk.sha256"
+          RELEASE_MANIFEST="build/release-manifest.json"
           NOTES_FILE="$RUNNER_TEMP/release-notes.md"
 
           (cd build && sha256sum "$(basename "$RELEASE_APK")" > "$(basename "$RELEASE_SHA")")
           (cd build && sha256sum "$(basename "$DEBUG_APK")" > "$(basename "$DEBUG_SHA")")
+
+          python3 tools/gen-release-manifest.py \
+            --manifest AndroidManifest.xml \
+            --apk "$RELEASE_APK" \
+            --tag "$TAG" \
+            --repo-url "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
+            --output "$RELEASE_MANIFEST"
 
           python3 - "$TAG" "$NOTES_FILE" "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" <<'PY'
           import os, re, subprocess, sys
@@ -252,64 +261,124 @@ jobs:
             gh release upload "$TAG" \
               "$RELEASE_APK" "$RELEASE_SHA" \
               "$DEBUG_APK" "$DEBUG_SHA" \
+              "$RELEASE_MANIFEST" \
               --clobber
           else
             gh release create "$TAG" \
               "$RELEASE_APK" "$RELEASE_SHA" \
               "$DEBUG_APK" "$DEBUG_SHA" \
+              "$RELEASE_MANIFEST" \
               --title "Oronix KeyBridge ${TAG}" \
               --notes-file "$NOTES_FILE" \
               ${EXTRA_FLAGS[@]+"${EXTRA_FLAGS[@]}"}
           fi
 
-          python3 - "$TAG" "$RELEASE_APK" "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" <<'PY' >> "$GITHUB_STEP_SUMMARY"
-          import datetime, hashlib, json, os, sys
-          import xml.etree.ElementTree as ET
+      - name: Publish release-meta orphan branch (stable tags only)
+        id: release_meta
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          RELEASE_MANIFEST="build/release-manifest.json"
 
-          tag, apk_path, repo_url = sys.argv[1], sys.argv[2], sys.argv[3]
-          ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
+          if [[ "$TAG" == *-* ]]; then
+            echo "Skipping release-meta publish for pre-release tag ${TAG}."
+            echo "status=skipped-prerelease" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
 
-          root = ET.parse("AndroidManifest.xml").getroot()
-          pkg = root.attrib.get("package", "today.honkai.oronix.keybridge")
-          ver_code = int(root.attrib[ANDROID_NS + "versionCode"])
-          ver_name = root.attrib[ANDROID_NS + "versionName"]
-          proto_ver = 1
-          for md in root.findall("./application/meta-data"):
-              if md.attrib.get(ANDROID_NS + "name") == "today.honkai.oronix.keybridge.PROTOCOL_VERSION":
-                  proto_ver = int(md.attrib[ANDROID_NS + "value"])
-                  break
+          META_DIR="$RUNNER_TEMP/release-meta"
+          EXISTING_MANIFEST="$RUNNER_TEMP/existing-release-manifest.json"
+          rm -rf "$META_DIR" "$EXISTING_MANIFEST"
+          mkdir -p "$META_DIR"
+          trap 'rm -rf "$META_DIR" "$EXISTING_MANIFEST"' EXIT
 
-          with open(apk_path, "rb") as f:
-              blob = f.read()
-          sha256 = hashlib.sha256(blob).hexdigest()
-          size_bytes = len(blob)
-          apk_name = os.path.basename(apk_path)
-          date_str = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+          AUTH_B64="$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 | tr -d '\r\n')"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0="http.${GITHUB_SERVER_URL}/.extraheader"
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic ${AUTH_B64}"
+          export GIT_TERMINAL_PROMPT=0
 
-          entry = {
-              "packageName": pkg,
-              "versionCode": ver_code,
-              "versionName": ver_name,
-              "sha256": sha256,
-              "sizeBytes": size_bytes,
-              "apkUrl": f"{repo_url}/releases/download/{tag}/{apk_name}",
-              "releaseUrl": f"{repo_url}/releases/tag/{tag}",
-              "protocolVersion": proto_ver,
-              "date": date_str,
-              "summary": {
-                  "en": f"Oronix KeyBridge {tag}",
-                  "zh-CN": f"Oronix KeyBridge {tag}",
-              },
-          }
+          REMOTE_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
+          git -C "$META_DIR" init --initial-branch=release-meta
+          git -C "$META_DIR" config user.name "github-actions[bot]"
+          git -C "$META_DIR" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$META_DIR" remote add origin "$REMOTE_URL"
 
-          print(f"## Oronix KeyBridge {tag} — `updates-v1.json` Snippet\n")
-          print("Paste into `packages` in `Era-Nova/oronix-packages/catalog/updates-v1.json`:\n")
-          print("```json")
-          print('"keybridge": ' + json.dumps(entry, indent=2, ensure_ascii=False))
-          print("```\n")
-          print(
-              "> **Note**: Ensure `UpdateManifestLogic` in `Era-Nova/oronix` allows "
-              "`https://github.com/Era-Nova/` before publishing an `Era-Nova` `apkUrl`/`releaseUrl` "
-              "into `updates-v1.json`."
-          )
-          PY
+          LS_RC=0
+          git -C "$META_DIR" ls-remote --exit-code --heads origin release-meta >/dev/null || LS_RC=$?
+          if [ "$LS_RC" -eq 0 ]; then
+            git -C "$META_DIR" fetch --no-tags --depth=1 origin refs/heads/release-meta
+            if git -C "$META_DIR" show FETCH_HEAD:release-manifest.json > "$EXISTING_MANIFEST" 2>/dev/null; then
+              echo "Fetched existing release-meta/release-manifest.json for anti-downgrade check."
+            else
+              rm -f "$EXISTING_MANIFEST"
+              echo "Existing release-meta branch has no release-manifest.json; proceeding."
+            fi
+          elif [ "$LS_RC" -eq 2 ]; then
+            echo "Remote branch release-meta does not exist yet; creating initial orphan branch."
+          else
+            echo "ERROR: failed to query remote branch release-meta (exit ${LS_RC})" >&2
+            exit "$LS_RC"
+          fi
+
+          CHECK_RC=0
+          python3 tools/gen-release-manifest.py \
+            --from-manifest "$RELEASE_MANIFEST" \
+            --check-downgrade-against "$EXISTING_MANIFEST" || CHECK_RC=$?
+
+          if [ "$CHECK_RC" -eq 10 ]; then
+            echo "::warning::Skipping release-meta publish for ${TAG}: existing release-meta has a newer versionCode."
+            echo "status=skipped-downgrade" >> "$GITHUB_OUTPUT"
+            exit 0
+          elif [ "$CHECK_RC" -ne 0 ]; then
+            echo "ERROR: anti-downgrade check failed unexpectedly (exit ${CHECK_RC})" >&2
+            exit "$CHECK_RC"
+          fi
+
+          cp "$RELEASE_MANIFEST" "$META_DIR/release-manifest.json"
+          git -C "$META_DIR" add release-manifest.json
+          git -C "$META_DIR" commit --no-gpg-sign -m "chore(release-meta): publish ${TAG} release-manifest.json"
+          git -C "$META_DIR" push --force origin HEAD:refs/heads/release-meta
+          echo "Published single-commit orphan branch release-meta for ${TAG}."
+          echo "status=published" >> "$GITHUB_OUTPUT"
+
+      - name: Write release summary
+        env:
+          META_STATUS: ${{ steps.release_meta.outputs.status }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          RELEASE_MANIFEST="build/release-manifest.json"
+          META_RAW_URL="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/release-meta/release-manifest.json"
+
+          {
+            echo "## Oronix KeyBridge ${TAG} — Release Manifest Summary"
+            echo ""
+            case "$META_STATUS" in
+              published)
+                echo "- **Decentralized \`release-meta\` (Oronix >= 0.5.10)**: Auto-published to \`release-meta\` branch (\`${META_RAW_URL}\`)."
+                ;;
+              skipped-prerelease)
+                echo "- **Decentralized \`release-meta\` (Oronix >= 0.5.10)**: Skipped (pre-release tag \`${TAG}\`; \`release-manifest.json\` is attached to the GitHub Pre-release only)."
+                ;;
+              skipped-downgrade)
+                echo "- **Decentralized \`release-meta\` (Oronix >= 0.5.10)**: Skipped by anti-downgrade guard (existing \`release-meta\` has a newer \`versionCode\`)."
+                ;;
+              *)
+                echo "- **Decentralized \`release-meta\` (Oronix >= 0.5.10)**: Status \`${META_STATUS}\`."
+                ;;
+            esac
+            echo "- **GitHub Release asset**: \`release-manifest.json\` uploaded alongside release/debug APKs and \`.sha256\` files."
+            echo ""
+            echo "### Legacy \`updates-v1.json\` Fallback Snippet"
+            echo ""
+            echo "> **Note**: \`release-meta\` is auto-published for Oronix >= 0.5.10. \`Era-Nova/oronix-packages/catalog/updates-v1.json\` is legacy fallback only (not needed for RC pre-releases)."
+            echo ""
+            echo '```json'
+            python3 tools/gen-release-manifest.py \
+              --from-manifest "$RELEASE_MANIFEST" \
+              --print-updates-snippet
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
