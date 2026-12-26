@@ -1,6 +1,6 @@
 # Oronix KeyBridge (`oronix-keyboard`) — Contributor & AI Agent Guide
 
-`oronix-keyboard` (`today.honkai.oronix.keybridge`, `minSdk=29`, `targetSdk=35`, initial standalone `v1.0.0` / `versionCode 27`) is the standalone, zero-network, zero-permission hardware keyboard companion APK for [Oronix (`qrzbing/oronix`)](https://github.com/qrzbing/oronix). It reclaims OEM-hijacked desktop shortcuts (`Super/Win`, `Alt+Tab`, `Alt+F4`, etc.) via an isolated `AccessibilityService` (`canRetrieveWindowContent="false"`) communicating over the frozen **Binder IPC v1** protocol.
+`oronix-keyboard` (`today.honkai.oronix.keybridge`, `minSdk=29`, `targetSdk=35`, initial standalone `v1.0.0` / `versionCode 27`) is the standalone, zero-network, zero-permission hardware keyboard companion APK for [Oronix (`Era-Nova/oronix`)](https://github.com/Era-Nova/oronix). It reclaims OEM-hijacked desktop shortcuts (`Super/Win`, `Alt+Tab`, `Alt+F4`, etc.) via an isolated `AccessibilityService` (`canRetrieveWindowContent="false"`) communicating over the frozen **Binder IPC v1** protocol.
 
 ---
 
@@ -78,7 +78,7 @@ oronix-keyboard/
 
 ## 3. Frozen IPC v1 Contract & Vendored-Contract Sync Workflow
 
-The 4 vendored contract files (`CompanionPackageVerifier.java`, `KeyBridgeLogic.java`, `KeyBridgeProtocol.java`, `KeyBridgeVerifier.java`) are shared with [`qrzbing/oronix`](https://github.com/qrzbing/oronix) (`wmdroid/app/java/today/honkai/oronix/{core,input}/`).
+The 4 vendored contract files (`CompanionPackageVerifier.java`, `KeyBridgeLogic.java`, `KeyBridgeProtocol.java`, `KeyBridgeVerifier.java`) are shared with [`Era-Nova/oronix`](https://github.com/Era-Nova/oronix) (`wmdroid/app/java/today/honkai/oronix/{core,input}/`).
 
 - **IPC v1 wire compatibility is frozen**:
   - Do **not** alter `SERVICE_DESCRIPTOR`, `CALLBACK_DESCRIPTOR`, transaction codes (`TX_GET_STATUS`..`TX_UNREGISTER_SESSION`, `TX_CB_KEY_EVENT`, `TX_CB_STATE_CHANGED`), the 60-byte `TX_CB_KEY_EVENT` field layout, bitfield meanings, or `PROTOCOL_VERSION = 1` semantics.
@@ -121,20 +121,20 @@ make clean
 
 ---
 
-## 5. Follow-Up Migration Checklist for `wmdroid` (`qrzbing/oronix`) & `oronix-packages`
+## 5. Follow-Up Migration Checklist for `wmdroid` (`Era-Nova/oronix`) & `oronix-packages`
 
-To complete the transition from the monorepo `wmdroid/keybridge/` build to standalone `Era-Nova/oronix-keyboard` distribution, execute these follow-up steps in `qrzbing/oronix` and `qrzbing/oronix-packages`:
+To complete the transition from the monorepo `wmdroid/keybridge/` build to standalone `Era-Nova/oronix-keyboard` distribution, execute these follow-up steps in `Era-Nova/oronix` and `Era-Nova/oronix-packages`:
 
-1. **Extend `UpdateManifestLogic` URL allowlist (`qrzbing/oronix`)**:
-   - In `app/java/today/honkai/oronix/core/UpdateManifestLogic.java`, update `validateOfficialUrl()` so `isAllowedOfficialUrl()` and `isAllowedReleaseUrl()` accept `https://github.com/Era-Nova/` alongside `https://github.com/qrzbing/` and `https://raw.githubusercontent.com/qrzbing/`. **Important**: `validateOfficialUrl()` matches against `lower = url.toLowerCase(Locale.ROOT)`, so the prefix constant must be lowercase (`"https://github.com/era-nova/"`) — using mixed-case `"https://github.com/Era-Nova/"` will never match.
+1. **Extend `UpdateManifestLogic` URL allowlist (`Era-Nova/oronix`)**:
+   - In `app/java/today/honkai/oronix/core/UpdateManifestLogic.java`, update `validateOfficialUrl()` so `isAllowedOfficialUrl()` and `isAllowedReleaseUrl()` accept `https://github.com/Era-Nova/` and `https://raw.githubusercontent.com/Era-Nova/` alongside legacy `https://github.com/qrzbing/` and `https://raw.githubusercontent.com/qrzbing/`. **Important**: `validateOfficialUrl()` matches against `lower = url.toLowerCase(Locale.ROOT)`, so the prefix constants must be lowercase (`"https://github.com/era-nova/"`, `"https://raw.githubusercontent.com/era-nova/"`).
    - Add unit test coverage in `app/test/today/honkai/oronix/core/UpdateManifestLogicTest.java` confirming `Era-Nova` HTTPS URLs pass while untrusted orgs, `http://`, userinfo, and traversal paths remain rejected.
-2. **Update `ComponentsActivity` fallback releases URL (`qrzbing/oronix`)**:
+2. **Update `ComponentsActivity` fallback releases URL (`Era-Nova/oronix`)**:
    - In `app/java/today/honkai/oronix/ui/ComponentsActivity.java`, add a dedicated `FALLBACK_RELEASES_KEYBRIDGE = "https://github.com/Era-Nova/oronix-keyboard/releases"` fallback for `UpdateManifestLogic.ID_KEYBRIDGE` instead of falling back to `FALLBACK_RELEASES_ORONIX` when `updates-v1.json` has no `releaseUrl`.
-3. **Read `PROTOCOL_VERSION` metadata in `UpdateHubStore` (`qrzbing/oronix`)** *(recommended)*:
+3. **Read `PROTOCOL_VERSION` metadata in `UpdateHubStore` (`Era-Nova/oronix`)** *(recommended)*:
    - In `app/java/today/honkai/oronix/platform/UpdateHubStore.java`, pass `PackageManager.GET_META_DATA` when inspecting `today.honkai.oronix.keybridge` and extract `today.honkai.oronix.keybridge.PROTOCOL_VERSION` (replacing the current `0` placeholder) so `ComponentHubLogic.InstallState.INCOMPATIBLE_PROTOCOL` checks installed companion APKs statically.
-4. **Publish `"keybridge"` in `updates-v1.json` (`qrzbing/oronix-packages`)**:
-   - After tagging `v1.0.0` in `Era-Nova/oronix-keyboard` (and shipping step 1 in `qrzbing/oronix`), paste the ready-to-use `"keybridge"` JSON block from `.github/workflows/release.yml`'s GitHub Actions Step Summary into `catalog/updates-v1.json`.
-5. **Retire `wmdroid/keybridge/` (`qrzbing/oronix`)**:
+4. **Publish `"keybridge"` in `updates-v1.json` (`Era-Nova/oronix-packages`)**:
+   - After tagging `v1.0.0` in `Era-Nova/oronix-keyboard` (and shipping step 1 in `Era-Nova/oronix`), paste the ready-to-use `"keybridge"` JSON block from `.github/workflows/release.yml`'s GitHub Actions Step Summary into `catalog/updates-v1.json`.
+5. **Retire `wmdroid/keybridge/` (`Era-Nova/oronix`)**:
    - Once standalone CI/Release builds are green and signed with the official Oronix release keystore:
      - Remove `keybridge/`, the `keybridge-apk` target in `wmdroid/Makefile`, KeyBridge build/upload steps in `wmdroid/.github/workflows/{ci,release}.yml`, and the `keybridge/` section of `wmdroid/tools/check-arch.sh` & `tools/verify-dex-contracts.py`.
      - Retain the 4 shared classes (`CompanionPackageVerifier`, `KeyBridgeLogic`, `KeyBridgeProtocol`, `KeyBridgeVerifier`) plus `KeyBridgeClient` / `KeyBridgeHost` in `wmdroid/app/java/`, and keep them verified against `oronix-keyboard` via `make check-sync`.

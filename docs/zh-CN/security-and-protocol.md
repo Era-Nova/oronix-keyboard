@@ -2,7 +2,7 @@
 
 # 安全架构与冻结 IPC v1 协议规范
 
-Oronix KeyBridge（`today.honkai.oronix.keybridge`）围绕**纵深防御**、**Linux 内核 UID 物理隔离**以及与 [Oronix](https://github.com/qrzbing/oronix)（`today.honkai.oronix`）共享的**冻结零 Parcelable Binder IPC v1 线缆协议**构建。
+Oronix KeyBridge（`today.honkai.oronix.keybridge`）围绕**纵深防御**、**Linux 内核 UID 物理隔离**以及与 [Oronix](https://github.com/Era-Nova/oronix)（`today.honkai.oronix`）共享的**冻结零 Parcelable Binder IPC v1 线缆协议**构建。
 
 ---
 
@@ -276,4 +276,4 @@ boolean lockedOrNotInteractive =
 
 - **平滑承接单体仓库版本**：原 `qrzbing/oronix` 单体仓库最后一个包含 KeyBridge 的版本（`v0.5.9`）使用 `versionCode="26"`。本独立仓库首发版本为 **`versionCode="27"`、`versionName="1.0.0"`**，使用同一正式签名密钥即可直接覆盖升级，无需卸载或重新开启「受限设置」与无障碍权限。
 - **Manifest 协议元数据**：`AndroidManifest.xml` 声明 `today.honkai.oronix.keybridge.PROTOCOL_VERSION = 1`，使 Oronix 组件中心除运行时 `TX_REGISTER_SESSION` 握手外，亦可在安装前/安装后静态校验协议兼容性。
-- **`UpdateManifestLogic` URL 白名单迁移说明（`Era-Nova`）**：在 `qrzbing/oronix <= v0.5.9` 中，`UpdateManifestLogic.isAllowedOfficialUrl()` 与 `isAllowedReleaseUrl()` 仅放行 `https://github.com/qrzbing/` 与 `https://raw.githubusercontent.com/qrzbing/`。在将 `qrzbing/oronix-packages/catalog/updates-v1.json` 的 `"keybridge"` 条目切至 `https://github.com/Era-Nova/oronix-keyboard/releases/...` 之前，需先更新 `qrzbing/oronix` 放行 `https://github.com/Era-Nova/`（详见 [`AGENTS.md`](../../AGENTS.md) 中的迁移清单）。旧版 Oronix 用户仍可直接从 [GitHub Releases](https://github.com/Era-Nova/oronix-keyboard/releases) 手动下载同签名 APK，IPC v1 完全兼容。
+- **`UpdateManifestLogic` URL 白名单迁移说明（`Era-Nova`）**：在 `Oronix <= v0.5.9` 中，`UpdateManifestLogic.isAllowedOfficialUrl()` 与 `isAllowedReleaseUrl()` 仅放行 `https://github.com/qrzbing/` 与 `https://raw.githubusercontent.com/qrzbing/`。在将 `Era-Nova/oronix-packages/catalog/updates-v1.json` 的 `"keybridge"` 条目切至 `https://github.com/Era-Nova/oronix-keyboard/releases/...` 之前，需先更新 `Era-Nova/oronix` 放行 `https://github.com/Era-Nova/`（详见 [`AGENTS.md`](../../AGENTS.md) 中的迁移清单）。旧版 Oronix 用户仍可直接从 [GitHub Releases](https://github.com/Era-Nova/oronix-keyboard/releases) 手动下载同签名 APK，IPC v1 完全兼容。

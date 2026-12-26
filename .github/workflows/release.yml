@@ -303,12 +303,12 @@ jobs:
           }
 
           print(f"## Oronix KeyBridge {tag} — `updates-v1.json` Snippet\n")
-          print("Paste into `packages` in `qrzbing/oronix-packages/catalog/updates-v1.json`:\n")
+          print("Paste into `packages` in `Era-Nova/oronix-packages/catalog/updates-v1.json`:\n")
           print("```json")
           print('"keybridge": ' + json.dumps(entry, indent=2, ensure_ascii=False))
           print("```\n")
           print(
-              "> **Note**: Ensure `UpdateManifestLogic` in `qrzbing/oronix` allows "
+              "> **Note**: Ensure `UpdateManifestLogic` in `Era-Nova/oronix` allows "
               "`https://github.com/Era-Nova/` before publishing an `Era-Nova` `apkUrl`/`releaseUrl` "
               "into `updates-v1.json`."
           )

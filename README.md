@@ -4,9 +4,9 @@
 
 # Oronix KeyBridge
 
-Zero-network, zero-permission hardware keyboard companion APK for [Oronix](https://github.com/qrzbing/oronix) (`today.honkai.oronix`), reclaiming OS-hijacked desktop shortcuts on non-rooted Android tablets.
+Zero-network, zero-permission hardware keyboard companion APK for [Oronix](https://github.com/Era-Nova/oronix) (`today.honkai.oronix`), reclaiming OS-hijacked desktop shortcuts on non-rooted Android tablets.
 
-English | [简体中文](README_zh.md) | [Releases](https://github.com/Era-Nova/oronix-keyboard/releases) | [Docs](#documentation) | [Oronix Main App](https://github.com/qrzbing/oronix)
+English | [简体中文](README_zh.md) | [Releases](https://github.com/Era-Nova/oronix-keyboard/releases) | [Docs](#documentation) | [Oronix Main App](https://github.com/Era-Nova/oronix)
 
 `Android 10+ (API 29–35)` · `~42 KB R8 APK` · `0 Permissions / 0 Native .so` · `IPC Protocol v1` · `GPL-3.0 / Commercial`
 
@@ -58,11 +58,11 @@ Starting with **`v1.0.0` (`versionCode 27`)**, Oronix KeyBridge is maintained an
 
 ## Quick Start & Setup
 
-Requires **Android 10+** (`API 29+`) and **[Oronix](https://github.com/qrzbing/oronix)** (`today.honkai.oronix`) signed with the **same signing certificate**.
+Requires **Android 10+** (`API 29+`) and **[Oronix](https://github.com/Era-Nova/oronix)** (`today.honkai.oronix`) signed with the **same signing certificate**.
 
 1. **Install matching-signature APK**:
    - Download `oronix-keybridge-v*.apk` (or `oronix-keybridge-prerelease.apk` for rolling pre-releases) from [GitHub Releases](https://github.com/Era-Nova/oronix-keyboard/releases), or build both APKs locally with the same keystore (see [Building from Source](docs/building.md)).
-   - Official releases are signed with the same release key as `qrzbing/oronix` and upgrade cleanly over monorepo `Oronix <= v0.5.9` KeyBridge builds (`versionCode 26` → `27+`). Mismatched signatures are automatically rejected at runtime.
+   - Official releases are signed with the same release key as `Era-Nova/oronix` and upgrade cleanly over monorepo `Oronix <= v0.5.9` KeyBridge builds (`versionCode 26` → `27+`). Mismatched signatures are automatically rejected at runtime.
    - *(In-app Hub)* Once `updates-v1.json` is published and Oronix's `UpdateManifestLogic` URL allowlist is updated to accept `https://github.com/Era-Nova/`, one-tap download and same-signer verification will also work directly from **Oronix → Settings → Components & Extensions**.
 2. **Allow Restricted Settings *(Android 13–15 sideloads)***:
    - Open Android **Settings → Apps → Oronix KeyBridge** → tap the top-right **⋮** menu → **Allow restricted settings** *(or tap **App Info (Restricted Settings)** inside Oronix KeyBridge)*.
@@ -92,7 +92,7 @@ Requires **Android 10+** (`API 29+`) and **[Oronix](https://github.com/qrzbing/o
 | [Contributing](CONTRIBUTING.md) | Dual-licensing contribution grant (`GPL-3.0-only` + commercial) and PR pre-flight checks |
 | [Changelog](CHANGELOG.md) | Standalone release history and notable changes |
 
-**Ecosystem repos**: [`qrzbing/oronix`](https://github.com/qrzbing/oronix) (Oronix main app) · [`qrzbing/oronix-packages`](https://github.com/qrzbing/oronix-packages) (Nix bases, drivers & `updates-v1.json`) · [`qrzbing/aquicast`](https://github.com/qrzbing/aquicast) (Aquicast Web client)
+**Ecosystem repos**: [`Era-Nova/oronix`](https://github.com/Era-Nova/oronix) (Oronix main app) · [`Era-Nova/oronix-packages`](https://github.com/Era-Nova/oronix-packages) (Nix bases, drivers & `updates-v1.json`) · [`Era-Nova/aquicast`](https://github.com/Era-Nova/aquicast) (Aquicast Web client)
 
 ---
 
@@ -117,7 +117,7 @@ make check-sync                # Optional: verify vendored contract files match 
 Oronix KeyBridge is dual-licensed under **GNU GPLv3 (`GPL-3.0-only`)** and a **Commercial License**:
 
 - **Open-Source License (`GPL-3.0-only`)**: You are free to use, modify, and redistribute Oronix KeyBridge under the terms of the [GNU General Public License v3.0](LICENSE) (`GPL-3.0-only`). Any distribution or derivative work incorporating Oronix KeyBridge must also be licensed under `GPL-3.0-only` with full corresponding source code.
-- **Commercial License**: If you want to embed, bundle, preinstall, or distribute Oronix KeyBridge inside closed-source / proprietary products, commercial apps, or OEM device firmware without complying with `GPL-3.0-only` source-disclosure obligations, you must obtain a commercial license. For commercial licensing inquiries, please contact the author via [GitHub (@qrzbing)](https://github.com/qrzbing) or [qrzbing/oronix](https://github.com/qrzbing/oronix).
+- **Commercial License**: If you want to embed, bundle, preinstall, or distribute Oronix KeyBridge inside closed-source / proprietary products, commercial apps, or OEM device firmware without complying with `GPL-3.0-only` source-disclosure obligations, you must obtain a commercial license. For commercial licensing inquiries, please contact the author via [GitHub (@qrzbing)](https://github.com/qrzbing) or [Era-Nova/oronix](https://github.com/Era-Nova/oronix).
 - **Trademarks**: The **Oronix** and **Oronix KeyBridge** names, logo, and branding are not granted under GPL-3.0. Modified builds or unofficial redistributions must not use the Oronix name or icon in a way that suggests official endorsement.
 
 Contributions are welcome — please see [CONTRIBUTING.md](CONTRIBUTING.md) before submitting a pull request.

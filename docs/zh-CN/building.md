@@ -12,7 +12,7 @@ Oronix KeyBridge 通过单个 [`Makefile`](../../Makefile) 实现**免 Gradle、
 | :--- | :--- |
 | **静态架构检查与纯 JVM 单测**（`make check-arch`、`make test`） | **JDK 11+**（`javac`、`java`）、`bash`、`awk`、`python3` 与 `make`——**无需 Android SDK 或 NDK** |
 | **Android APK 构建与 7 项产物门禁**（`make apk`、`make verify-apk`） | **JDK 21**（或 JDK 11+，以 `--release 11` 编译）、**Android SDK**（`build-tools`：`aapt2`、`d8`、R8 所需的 `d8.jar`、`dexdump`、`zipalign`、`apksigner`；`platforms/android-*/android.jar`）与 `python3`——**免 Gradle、免 Android NDK** |
-| **共享契约同步检查**（`make check-sync`） | 同级目录存在 `qrzbing/oronix` 仓库检出（默认 `../wmdroid`，可通过 `WMDROID_DIR` 覆盖） |
+| **共享契约同步检查**（`make check-sync`） | 同级目录存在 `Era-Nova/oronix` 仓库检出（默认 `../wmdroid`，可通过 `WMDROID_DIR` 覆盖） |
 
 ---
 
@@ -79,7 +79,7 @@ make clean
 | `ORONIX_MAIN_APK` | `../wmdroid/build/oronix.apk` | 当该文件存在时，`verify-apk.py` 会比对伴侣包与主包签名 SHA-256 完全一致；传 `ORONIX_MAIN_APK=""` 可跳过跨包比对 |
 | `EXPECTED_SIGNER_SHA256` | *（空）* | 可选 64 位十六进制签名证书 SHA-256 指纹，传入后由 `verify-apk.py` 强制校验 |
 | `MAX_APK_BYTES` | `102400`（`release`）/ `0`（`debug`） | 正式版 APK 最大字节上限（`100 KiB`；`0` 表示关闭体积校验） |
-| `WMDROID_DIR` | `../wmdroid` | `make check-sync` 比对同级 `qrzbing/oronix` 检出的目录路径 |
+| `WMDROID_DIR` | `../wmdroid` | `make check-sync` 比对同级 `Era-Nova/oronix` 检出的目录路径 |
 | `ANDROID_SDK_ROOT` / `BUILD_TOOLS` / `ANDROID_JAR` / `JAVA_HOME` | 自动探测 | 非 `/nix/store` 或自定义路径时显式覆盖 SDK / JDK 位置 |
 | `KEYSTORE_PROPERTIES` | *（自动）* | 显式指定 `keystore.properties` 文件路径 |
 | `KEYSTORE` / `KEY_ALIAS` / `KEYSTORE_PASS` / `KEY_PASS` | *（自动）* | 显式传入签名凭据（优先级高于 `KEYSTORE_PROPERTIES`） |
@@ -148,6 +148,6 @@ make clean
    ./tools/check-arch.sh && make test && make apk && make check-sync
    ```
 4. 打 `vX.Y.Z` 标签并推送，触发 `.github/workflows/release.yml`。
-5. 从 GitHub Actions 运行摘要中复制生成的 `"keybridge"` JSON 片段，更新至 `qrzbing/oronix-packages` 的 `catalog/updates-v1.json`。
+5. 从 GitHub Actions 运行摘要中复制生成的 `"keybridge"` JSON 片段，更新至 `Era-Nova/oronix-packages` 的 `catalog/updates-v1.json`。
    > [!NOTE]
-   > 在将 `updates-v1.json` 指向 `https://github.com/Era-Nova/oronix-keyboard/...` 之前，请先确认 `qrzbing/oronix` 的 `UpdateManifestLogic` 白名单已放行 `https://github.com/Era-Nova/`（详见 [`AGENTS.md`](../../AGENTS.md)）。
+   > 在将 `updates-v1.json` 指向 `https://github.com/Era-Nova/oronix-keyboard/...` 之前，请先确认 `Era-Nova/oronix` 的 `UpdateManifestLogic` 白名单已放行 `https://github.com/Era-Nova/`（详见 [`AGENTS.md`](../../AGENTS.md)）。

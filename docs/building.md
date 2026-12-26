@@ -12,7 +12,7 @@ Oronix KeyBridge builds its `~42 KB` release APK (`today.honkai.oronix.keybridge
 | :--- | :--- |
 | **Static architecture check & pure-JVM tests** (`make check-arch`, `make test`) | **JDK 11+** (`javac`, `java`), `bash`, `awk`, `python3`, and `make` — **no Android SDK or NDK required** |
 | **Android APK build & 7-point binary gate** (`make apk`, `make verify-apk`) | **JDK 21** (or JDK 11+, compiled with `--release 11`), **Android SDK** (`build-tools`: `aapt2`, `d8`, `d8.jar` for R8, `dexdump`, `zipalign`, `apksigner`; `platforms/android-*/android.jar`), and `python3` — **no Gradle and no Android NDK** |
-| **Vendored contract sync check** (`make check-sync`) | Sibling checkout of `qrzbing/oronix` (`../wmdroid`, or override `WMDROID_DIR`) |
+| **Vendored contract sync check** (`make check-sync`) | Sibling checkout of `Era-Nova/oronix` (`../wmdroid`, or override `WMDROID_DIR`) |
 
 ---
 
@@ -79,7 +79,7 @@ make clean
 | `ORONIX_MAIN_APK` | `../wmdroid/build/oronix.apk` | When this file exists, `verify-apk.py` verifies exact signer SHA-256 equality with the main Oronix APK; pass `ORONIX_MAIN_APK=""` to skip cross-APK matching |
 | `EXPECTED_SIGNER_SHA256` | *(empty)* | Optional 64-hex signing certificate SHA-256 digest enforced by `verify-apk.py` |
 | `MAX_APK_BYTES` | `102400` (`release`) / `0` (`debug`) | Maximum release APK size ceiling (`100 KiB`; `0` disables size check) |
-| `WMDROID_DIR` | `../wmdroid` | Path to sibling `qrzbing/oronix` checkout used by `make check-sync` |
+| `WMDROID_DIR` | `../wmdroid` | Path to sibling `Era-Nova/oronix` checkout used by `make check-sync` |
 | `ANDROID_SDK_ROOT` / `BUILD_TOOLS` / `ANDROID_JAR` / `JAVA_HOME` | Auto-detected | Override SDK/JDK locations when not using `/nix/store` or standard env vars |
 | `KEYSTORE_PROPERTIES` | *(auto)* | Explicit path to a `keystore.properties` file |
 | `KEYSTORE` / `KEY_ALIAS` / `KEYSTORE_PASS` / `KEY_PASS` | *(auto)* | Explicit signing credentials (overrides `KEYSTORE_PROPERTIES`) |
@@ -148,6 +148,6 @@ Run `make check-sync` (invoking [`tools/check-contract-sync.sh`](../tools/check-
    ./tools/check-arch.sh && make test && make apk && make check-sync
    ```
 4. Tag `vX.Y.Z` and push the tag to trigger `.github/workflows/release.yml`.
-5. Open the completed GitHub Actions run summary, copy the generated `"keybridge"` JSON block, and update `catalog/updates-v1.json` in `qrzbing/oronix-packages`.
+5. Open the completed GitHub Actions run summary, copy the generated `"keybridge"` JSON block, and update `catalog/updates-v1.json` in `Era-Nova/oronix-packages`.
    > [!NOTE]
-   > Before pointing `updates-v1.json` at `https://github.com/Era-Nova/oronix-keyboard/...`, verify that `UpdateManifestLogic` in `qrzbing/oronix` allows `https://github.com/Era-Nova/` (see [`AGENTS.md`](../AGENTS.md)).
+   > Before pointing `updates-v1.json` at `https://github.com/Era-Nova/oronix-keyboard/...`, verify that `UpdateManifestLogic` in `Era-Nova/oronix` allows `https://github.com/Era-Nova/` (see [`AGENTS.md`](../AGENTS.md)).

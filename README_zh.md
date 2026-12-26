@@ -4,9 +4,9 @@
 
 # Oronix KeyBridge
 
-面向 [Oronix](https://github.com/qrzbing/oronix)（`today.honkai.oronix`）的独立零网络、零权限实体键盘快捷键伴生 APK，帮助免 Root Android 平板抢回被系统劫持的桌面级快捷键。
+面向 [Oronix](https://github.com/Era-Nova/oronix)（`today.honkai.oronix`）的独立零网络、零权限实体键盘快捷键伴生 APK，帮助免 Root Android 平板抢回被系统劫持的桌面级快捷键。
 
-[English](README.md) | 简体中文 | [Releases](https://github.com/Era-Nova/oronix-keyboard/releases) | [文档](#文档导航) | [Oronix 主程序](https://github.com/qrzbing/oronix)
+[English](README.md) | 简体中文 | [Releases](https://github.com/Era-Nova/oronix-keyboard/releases) | [文档](#文档导航) | [Oronix 主程序](https://github.com/Era-Nova/oronix)
 
 `Android 10+ (API 29–35)` · `约 42 KB R8 APK` · `零权限 / 零原生 .so` · `IPC 协议 v1` · `GPL-3.0 / 商业授权`
 
@@ -58,11 +58,11 @@
 
 ## 快速上手与开启步骤
 
-系统要求：**Android 10+**（`API 29+`），并安装使用**同一签名证书**构建的 **[Oronix](https://github.com/qrzbing/oronix)**（`today.honkai.oronix`）。
+系统要求：**Android 10+**（`API 29+`），并安装使用**同一签名证书**构建的 **[Oronix](https://github.com/Era-Nova/oronix)**（`today.honkai.oronix`）。
 
 1. **安装同签名 APK**：
    - 从 [GitHub Releases](https://github.com/Era-Nova/oronix-keyboard/releases) 下载安装 `oronix-keybridge-v*.apk`（滚动预发布为 `oronix-keybridge-prerelease.apk`），或使用同一密钥从源码自行构建（见 [从源码构建](docs/zh-CN/building.md)）。
-   - 官方发行版与 `qrzbing/oronix` 共享同一正式签名证书，可直接覆盖升级原单体仓库 `Oronix <= v0.5.9` 随附的 KeyBridge（`versionCode 26` → `27+`）；签名不一致会在运行时被自动拒绝。
+   - 官方发行版与 `Era-Nova/oronix` 共享同一正式签名证书，可直接覆盖升级原单体仓库 `Oronix <= v0.5.9` 随附的 KeyBridge（`versionCode 26` → `27+`）；签名不一致会在运行时被自动拒绝。
    - *（应用内组件中心）*待 `updates-v1.json` 发布且 Oronix 主程序 `UpdateManifestLogic` 的官方 URL 白名单放行 `https://github.com/Era-Nova/` 后，亦可在 **Oronix → 设置 → 扩展与组件** 中一键下载并完成同签名校验安装。
 2. **解锁 Android 13–15「受限设置」** *（侧载安装必需）*：
    - 打开系统 **设置 → 应用 → Oronix KeyBridge** → 点击右上角 **⋮** → 选择 **允许受限制的设置** *（也可在 Oronix KeyBridge 内直接点击 **应用信息（允许受限设置）** 跳转）*。
@@ -92,7 +92,7 @@
 | [贡献指南](CONTRIBUTING.md) | `GPL-3.0-only` 与商业双授权贡献条款及 PR 自检 |
 | [更新日志](CHANGELOG.md) | 独立仓库版本历史与变更记录 |
 
-**配套生态仓库**：[`qrzbing/oronix`](https://github.com/qrzbing/oronix)（Oronix 主程序） · [`qrzbing/oronix-packages`](https://github.com/qrzbing/oronix-packages)（Nix 底座、驱动与 `updates-v1.json`） · [`qrzbing/aquicast`](https://github.com/qrzbing/aquicast)（Aquicast 网页端）
+**配套生态仓库**：[`Era-Nova/oronix`](https://github.com/Era-Nova/oronix)（Oronix 主程序） · [`Era-Nova/oronix-packages`](https://github.com/Era-Nova/oronix-packages)（Nix 底座、驱动与 `updates-v1.json`） · [`Era-Nova/aquicast`](https://github.com/Era-Nova/aquicast)（Aquicast 网页端）
 
 ---
 
@@ -117,7 +117,7 @@ make check-sync                # 可选：比对 4 个共享契约文件与 ../w
 Oronix KeyBridge 采用 **GNU GPLv3（`GPL-3.0-only`）与商业双授权（Dual Licensing）**：
 
 - **开源协议（`GPL-3.0-only`）**：你可以遵循 [GNU General Public License v3.0](LICENSE)（`GPL-3.0-only`）自由使用、修改和分发本项目；任何包含或基于 Oronix KeyBridge 的衍生作品在分发时均须同样以 `GPL-3.0-only` 协议公开完整对应源码。
-- **商业授权**：如果你希望在闭源/专有软件、商业应用、或 OEM 设备固件/预装方案中集成或分发 Oronix KeyBridge，且不希望承担 `GPL-3.0-only` 的开源义务，必须先获取商业授权。商务合作与商业授权请联系作者：[GitHub (@qrzbing)](https://github.com/qrzbing) 或通过 [qrzbing/oronix](https://github.com/qrzbing/oronix) 联系。
+- **商业授权**：如果你希望在闭源/专有软件、商业应用、或 OEM 设备固件/预装方案中集成或分发 Oronix KeyBridge，且不希望承担 `GPL-3.0-only` 的开源义务，必须先获取商业授权。商务合作与商业授权请联系作者：[GitHub (@qrzbing)](https://github.com/qrzbing) 或通过 [Era-Nova/oronix](https://github.com/Era-Nova/oronix) 联系。
 - **商标保留**：**Oronix** 及 **Oronix KeyBridge** 名称、图标与品牌标识不包含在 GPL-3.0 代码授权范围内；未经授权的修改版或第三方重打包发行版不得使用 Oronix 名称或图标冒充官方版本。
 
 欢迎社区贡献，提交 Pull Request 前请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。

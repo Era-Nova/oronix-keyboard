@@ -2,7 +2,7 @@
 
 # Security Architecture & Frozen IPC v1 Protocol
 
-Oronix KeyBridge (`today.honkai.oronix.keybridge`) is designed around **defense in depth**, **strict Linux UID isolation**, and a **frozen, zero-Parcelable Binder IPC v1 wire protocol** shared with [Oronix](https://github.com/qrzbing/oronix) (`today.honkai.oronix`).
+Oronix KeyBridge (`today.honkai.oronix.keybridge`) is designed around **defense in depth**, **strict Linux UID isolation**, and a **frozen, zero-Parcelable Binder IPC v1 wire protocol** shared with [Oronix](https://github.com/Era-Nova/oronix) (`today.honkai.oronix`).
 
 ---
 
@@ -276,4 +276,4 @@ Each custom host shortcut rule is packed into a single 32-bit integer via `KeyBr
 
 - **Seamless upgrade from monorepo builds**: The last KeyBridge APK built inside `qrzbing/oronix` (`v0.5.9`) used `versionCode="26"`. Standalone `oronix-keyboard` starts at **`versionCode="27"`, `versionName="1.0.0"`**, allowing in-place upgrades without uninstalling or re-granting Restricted Settings / Accessibility when signed with the same release key.
 - **Manifest protocol metadata**: `AndroidManifest.xml` declares `today.honkai.oronix.keybridge.PROTOCOL_VERSION = 1` so Oronix's Components Hub can inspect protocol compatibility statically in addition to the runtime `TX_REGISTER_SESSION` handshake.
-- **`UpdateManifestLogic` URL allowlist migration (`Era-Nova`)**: In `qrzbing/oronix <= v0.5.9`, `UpdateManifestLogic.isAllowedOfficialUrl()` and `isAllowedReleaseUrl()` accept only `https://github.com/qrzbing/` and `https://raw.githubusercontent.com/qrzbing/`. Before pointing `qrzbing/oronix-packages/catalog/updates-v1.json`'s `"keybridge"` entry at `https://github.com/Era-Nova/oronix-keyboard/releases/...`, `qrzbing/oronix` must be updated to allow `https://github.com/Era-Nova/` (see the migration checklist in [`AGENTS.md`](../AGENTS.md)). Users on older Oronix versions can still install matching-signature APKs directly from [GitHub Releases](https://github.com/Era-Nova/oronix-keyboard/releases) with full IPC v1 compatibility.
+- **`UpdateManifestLogic` URL allowlist migration (`Era-Nova`)**: In `Oronix <= v0.5.9`, `UpdateManifestLogic.isAllowedOfficialUrl()` and `isAllowedReleaseUrl()` accept only `https://github.com/qrzbing/` and `https://raw.githubusercontent.com/qrzbing/`. Before pointing `Era-Nova/oronix-packages/catalog/updates-v1.json`'s `"keybridge"` entry at `https://github.com/Era-Nova/oronix-keyboard/releases/...`, `Era-Nova/oronix` must be updated to allow `https://github.com/Era-Nova/` (see the migration checklist in [`AGENTS.md`](../AGENTS.md)). Users on older Oronix versions can still install matching-signature APKs directly from [GitHub Releases](https://github.com/Era-Nova/oronix-keyboard/releases) with full IPC v1 compatibility.
