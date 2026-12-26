@@ -1,0 +1,142 @@
+name: CI & Pre-release
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 21 & Android SDK
+        uses: ./.github/actions/setup-android
+
+      - name: Run static architecture gate & pure-JVM tests
+        run: |
+          ./tools/check-arch.sh
+          make test
+
+      - name: Build and verify release & debug APKs
+        id: build_apk
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+          KEY_PASS: ${{ secrets.KEY_PASS }}
+          EXPECTED_SIGNER_SHA256: ${{ vars.EXPECTED_SIGNER_SHA256 }}
+        run: |
+          set -euo pipefail
+          mkdir -p build/artifacts
+          if [ "${{ github.event_name }}" != "pull_request" ] && [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEYSTORE_PASS" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > "$RUNNER_TEMP/release.jks"
+            chmod 600 "$RUNNER_TEMP/release.jks"
+
+            KEYSTORE="$RUNNER_TEMP/release.jks" \
+            KEY_ALIAS="$KEY_ALIAS" \
+            KEYSTORE_PASS="$KEYSTORE_PASS" \
+            KEY_PASS="${KEY_PASS:-$KEYSTORE_PASS}" \
+              make apk BUILD_TYPE=release ORONIX_MAIN_APK="" EXPECTED_SIGNER_SHA256="$EXPECTED_SIGNER_SHA256"
+            "$BUILD_TOOLS/apksigner" verify --print-certs build/oronix-keybridge.apk
+            cp build/oronix-keybridge.apk build/artifacts/oronix-keybridge-release.apk
+
+            KEYSTORE="$RUNNER_TEMP/release.jks" \
+            KEY_ALIAS="$KEY_ALIAS" \
+            KEYSTORE_PASS="$KEYSTORE_PASS" \
+            KEY_PASS="${KEY_PASS:-$KEYSTORE_PASS}" \
+              make apk BUILD_TYPE=debug ORONIX_MAIN_APK="" EXPECTED_SIGNER_SHA256="$EXPECTED_SIGNER_SHA256"
+            "$BUILD_TOOLS/apksigner" verify --print-certs build/oronix-keybridge.apk
+            cp build/oronix-keybridge.apk build/artifacts/oronix-keybridge-debug.apk
+
+            echo "signed_release=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Release signing secrets unavailable; building release & debug APKs with debug keystore."
+            make apk BUILD_TYPE=release ORONIX_MAIN_APK="" EXPECTED_SIGNER_SHA256=""
+            "$BUILD_TOOLS/apksigner" verify --print-certs build/oronix-keybridge.apk
+            cp build/oronix-keybridge.apk build/artifacts/oronix-keybridge-release-debugkey.apk
+
+            make apk BUILD_TYPE=debug ORONIX_MAIN_APK="" EXPECTED_SIGNER_SHA256=""
+            "$BUILD_TOOLS/apksigner" verify --print-certs build/oronix-keybridge.apk
+            cp build/oronix-keybridge.apk build/artifacts/oronix-keybridge-debug.apk
+
+            echo "signed_release=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Clean up temporary keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
+
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: oronix-keybridge-apk-${{ github.sha }}
+          path: build/artifacts/*.apk
+          retention-days: 14
+
+      - name: Publish rolling pre-release
+        if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && github.event_name != 'pull_request' && steps.build_apk.outputs.signed_release == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="prerelease"
+          SHORT_SHA="${GITHUB_SHA::7}"
+          VER="$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' AndroidManifest.xml | head -n 1)"
+          RELEASE_APK="build/oronix-keybridge-prerelease.apk"
+          RELEASE_SHA="build/oronix-keybridge-prerelease.apk.sha256"
+          DEBUG_APK="build/oronix-keybridge-prerelease-debug.apk"
+          DEBUG_SHA="build/oronix-keybridge-prerelease-debug.apk.sha256"
+
+          cp build/artifacts/oronix-keybridge-release.apk "$RELEASE_APK"
+          cp build/artifacts/oronix-keybridge-debug.apk "$DEBUG_APK"
+          (cd build && sha256sum "$(basename "$RELEASE_APK")" > "$(basename "$RELEASE_SHA")")
+          (cd build && sha256sum "$(basename "$DEBUG_APK")" > "$(basename "$DEBUG_SHA")")
+
+          git tag -f "$TAG" "$GITHUB_SHA"
+          git push -f origin "refs/tags/$TAG"
+
+          NOTES=$(cat <<EOF
+          Rolling pre-release build of **Oronix KeyBridge** from \`${GITHUB_REF_NAME}\` @ \`${SHORT_SHA}\` (manifest \`${VER}\`).
+
+          Both release (R8-shrunk) and debug APKs are signed with the official Oronix release key and support in-place upgrades to and from tagged releases (and monorepo builds from \`Oronix <= v0.5.9\`).
+
+          \`\`\`
+          $(cat "$RELEASE_SHA")
+          $(cat "$DEBUG_SHA")
+          \`\`\`
+          EOF
+          )
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" \
+              --title "Pre-release (${SHORT_SHA})" \
+              --notes "$NOTES" \
+              --prerelease
+            gh release upload "$TAG" \
+              "$RELEASE_APK" "$RELEASE_SHA" \
+              "$DEBUG_APK" "$DEBUG_SHA" \
+              --clobber
+          else
+            gh release create "$TAG" \
+              "$RELEASE_APK" "$RELEASE_SHA" \
+              "$DEBUG_APK" "$DEBUG_SHA" \
+              --title "Pre-release (${SHORT_SHA})" \
+              --notes "$NOTES" \
+              --prerelease
+          fi
