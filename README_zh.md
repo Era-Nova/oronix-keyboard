@@ -63,7 +63,7 @@
 1. **安装同签名 APK**：
    - 从 [GitHub Releases](https://github.com/Era-Nova/oronix-keyboard/releases) 下载安装 `oronix-keybridge-v*.apk`（正式版 `vX.Y.Z` 或 RC 预发布版 `vX.Y.Z-rcN`），或使用同一密钥从源码自行构建（见 [从源码构建](docs/zh-CN/building.md)）。
    - 官方发行版与 `Era-Nova/oronix` 共享同一正式签名证书，可直接覆盖升级原单体仓库 `Oronix <= v0.5.9` 随附的 KeyBridge（`versionCode 26` → `27+`）；签名不一致会在运行时被自动拒绝。
-   - *（应用内组件中心）*待 `updates-v1.json` 发布且 Oronix 主程序 `UpdateManifestLogic` 的官方 URL 白名单放行 `https://github.com/Era-Nova/` 后，亦可在 **Oronix → 设置 → 扩展与组件** 中一键下载并完成同签名校验安装。
+   - *（应用内组件中心）*在 `Oronix >= v0.5.10` 中，可直接在 **Oronix → 设置 → 扩展与组件** 通过本仓库去中心化的 `release-meta/release-manifest.json` 分支一键下载并完成同签名校验安装。
 2. **解锁 Android 13–15「受限设置」** *（侧载安装必需）*：
    - 打开系统 **设置 → 应用 → Oronix KeyBridge** → 点击右上角 **⋮** → 选择 **允许受限制的设置** *（也可在 Oronix KeyBridge 内直接点击 **应用信息（允许受限设置）** 跳转）*。
 3. **开启无障碍服务**：
@@ -88,7 +88,7 @@
 | :--- | :--- |
 | [安全架构与 IPC v1 协议规范](docs/zh-CN/security-and-protocol.md) | UID 隔离、双向单签名校验、`WindowGate`、27 个保留键、`InterceptorState` / `ModWatermark`、冻结 Binder IPC v1 线缆协议 |
 | [从源码构建与测试](docs/zh-CN/building.md) | 免 Gradle / 免 NDK 构建、签名密钥链、5 项静态与 7 项产物门禁、契约同步检查、CI/发版与 `updates-v1.json` 清单 |
-| [贡献者与 AI Agent 指南](AGENTS.md) | 不可突破架构红线、仓库目录、厂商共享契约同步流程及 `wmdroid` 迁移清单 |
+| [贡献者与 AI Agent 指南](AGENTS.md) | 不可突破架构红线、仓库目录、共享契约同步流程及主仓集成状态 |
 | [贡献指南](CONTRIBUTING.md) | `GPL-3.0-only` 与商业双授权贡献条款及 PR 自检 |
 | [更新日志](CHANGELOG.md) | 独立仓库版本历史与变更记录 |
 

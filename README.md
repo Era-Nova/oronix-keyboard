@@ -63,7 +63,7 @@ Requires **Android 10+** (`API 29+`) and **[Oronix](https://github.com/Era-Nova/
 1. **Install matching-signature APK**:
    - Download `oronix-keybridge-v*.apk` (stable `vX.Y.Z` or RC pre-release `vX.Y.Z-rcN`) from [GitHub Releases](https://github.com/Era-Nova/oronix-keyboard/releases), or build both APKs locally with the same keystore (see [Building from Source](docs/building.md)).
    - Official releases are signed with the same release key as `Era-Nova/oronix` and upgrade cleanly over monorepo `Oronix <= v0.5.9` KeyBridge builds (`versionCode 26` → `27+`). Mismatched signatures are automatically rejected at runtime.
-   - *(In-app Hub)* Once `updates-v1.json` is published and Oronix's `UpdateManifestLogic` URL allowlist is updated to accept `https://github.com/Era-Nova/`, one-tap download and same-signer verification will also work directly from **Oronix → Settings → Components & Extensions**.
+   - *(In-app Hub)* On `Oronix >= v0.5.10`, one-tap download and same-signer verification work directly from **Oronix → Settings → Components & Extensions** via this repository's decentralized `release-meta/release-manifest.json` branch.
 2. **Allow Restricted Settings *(Android 13–15 sideloads)***:
    - Open Android **Settings → Apps → Oronix KeyBridge** → tap the top-right **⋮** menu → **Allow restricted settings** *(or tap **App Info (Restricted Settings)** inside Oronix KeyBridge)*.
 3. **Enable Accessibility Service**:
@@ -88,7 +88,7 @@ Requires **Android 10+** (`API 29+`) and **[Oronix](https://github.com/Era-Nova/
 | :--- | :--- |
 | [Security & IPC v1 Protocol](docs/security-and-protocol.md) | UID isolation, mutual single-signer verification, `WindowGate`, 27 system keys, `InterceptorState` / `ModWatermark`, frozen Binder IPC v1 wire spec |
 | [Building from Source](docs/building.md) | Gradle-free / NDK-free APK build, signing chain, 5 static & 7 binary gates, contract sync, CI/Release & `updates-v1.json` checklist |
-| [Contributor & AI Agent Guide](AGENTS.md) | Non-negotiable redlines, repo layout, vendored contract sync rules, and `wmdroid` migration checklist |
+| [Contributor & AI Agent Guide](AGENTS.md) | Non-negotiable redlines, repo layout, vendored contract sync rules, and host integration status |
 | [Contributing](CONTRIBUTING.md) | Dual-licensing contribution grant (`GPL-3.0-only` + commercial) and PR pre-flight checks |
 | [Changelog](CHANGELOG.md) | Standalone release history and notable changes |
 

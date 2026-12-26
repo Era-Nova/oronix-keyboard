@@ -130,21 +130,10 @@ make clean
 
 ---
 
-## 5. Follow-Up Migration Checklist for `wmdroid` (`Era-Nova/oronix`) & `oronix-packages`
+## 5. Host Integration Status (`Era-Nova/oronix`)
 
-To complete the transition from the monorepo `wmdroid/keybridge/` build to standalone `Era-Nova/oronix-keyboard` distribution, execute these follow-up steps in `Era-Nova/oronix` and `Era-Nova/oronix-packages`:
+Standalone extraction and host migration are complete as of **`Era-Nova/oronix` `v0.5.10` (`versionCode 29`)**:
 
-1. **Extend `UpdateManifestLogic` URL allowlist (`Era-Nova/oronix`)**:
-   - In `app/java/today/honkai/oronix/core/UpdateManifestLogic.java`, update `validateOfficialUrl()` so `isAllowedOfficialUrl()` and `isAllowedReleaseUrl()` accept `https://github.com/Era-Nova/` and `https://raw.githubusercontent.com/Era-Nova/` alongside legacy `https://github.com/qrzbing/` and `https://raw.githubusercontent.com/qrzbing/`. **Important**: `validateOfficialUrl()` matches against `lower = url.toLowerCase(Locale.ROOT)`, so the prefix constants must be lowercase (`"https://github.com/era-nova/"`, `"https://raw.githubusercontent.com/era-nova/"`).
-   - Add unit test coverage in `app/test/today/honkai/oronix/core/UpdateManifestLogicTest.java` confirming `Era-Nova` HTTPS URLs pass while untrusted orgs, `http://`, userinfo, and traversal paths remain rejected.
-2. **Update `ComponentsActivity` fallback releases URL (`Era-Nova/oronix`)**:
-   - In `app/java/today/honkai/oronix/ui/ComponentsActivity.java`, add a dedicated `FALLBACK_RELEASES_KEYBRIDGE = "https://github.com/Era-Nova/oronix-keyboard/releases"` fallback for `UpdateManifestLogic.ID_KEYBRIDGE` instead of falling back to `FALLBACK_RELEASES_ORONIX` when `updates-v1.json` has no `releaseUrl`.
-3. **Read `PROTOCOL_VERSION` metadata in `UpdateHubStore` (`Era-Nova/oronix`)** *(recommended)*:
-   - In `app/java/today/honkai/oronix/platform/UpdateHubStore.java`, pass `PackageManager.GET_META_DATA` when inspecting `today.honkai.oronix.keybridge` and extract `today.honkai.oronix.keybridge.PROTOCOL_VERSION` (replacing the current `0` placeholder) so `ComponentHubLogic.InstallState.INCOMPATIBLE_PROTOCOL` checks installed companion APKs statically.
-4. **Publish `"keybridge"` in `updates-v1.json` (`Era-Nova/oronix-packages`)**:
-   - After tagging `v1.0.0` in `Era-Nova/oronix-keyboard` (and shipping step 1 in `Era-Nova/oronix`), paste the ready-to-use `"keybridge"` JSON block from `.github/workflows/release.yml`'s GitHub Actions Step Summary into `catalog/updates-v1.json`.
-5. **Retire `wmdroid/keybridge/` (`Era-Nova/oronix`)**:
-   - Once standalone CI/Release builds are green and signed with the official Oronix release keystore:
-     - Remove `keybridge/`, the `keybridge-apk` target in `wmdroid/Makefile`, KeyBridge build/upload steps in `wmdroid/.github/workflows/{ci,release}.yml`, and the `keybridge/` section of `wmdroid/tools/check-arch.sh` & `tools/verify-dex-contracts.py`.
-     - Retain the 4 shared classes (`CompanionPackageVerifier`, `KeyBridgeLogic`, `KeyBridgeProtocol`, `KeyBridgeVerifier`) plus `KeyBridgeClient` / `KeyBridgeHost` in `wmdroid/app/java/`, and keep them verified against `oronix-keyboard` via `make check-sync`.
-     - Update `wmdroid` documentation (`README*.md`, `docs/*/keyboard-and-ime.md`, `docs/*/building.md`, `AGENTS.md`) to link to `https://github.com/Era-Nova/oronix-keyboard`.
+- `wmdroid/keybridge/` has been retired; `Era-Nova/oronix` retains only the 4 shared contract files (`CompanionPackageVerifier`, `KeyBridgeLogic`, `KeyBridgeProtocol`, `KeyBridgeVerifier`) plus `KeyBridgeClient` / `KeyBridgeHost` (verify parity via `make check-sync`).
+- `UpdateManifestLogic` accepts `https://github.com/era-nova/` and `https://raw.githubusercontent.com/era-nova/` (alongside legacy `qrzbing/`), `ComponentsActivity` falls back to `https://github.com/Era-Nova/oronix-keyboard/releases`, and `UpdateHubStore` reads `today.honkai.oronix.keybridge.PROTOCOL_VERSION` via `GET_META_DATA`.
+- `Oronix >= v0.5.10` discovers stable updates directly from this repo's `release-meta/release-manifest.json` orphan branch; `Era-Nova/oronix-packages/catalog/updates-v1.json` is legacy fallback only.
