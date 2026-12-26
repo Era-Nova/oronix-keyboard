@@ -29,6 +29,14 @@ All 5 static gates in `./tools/check-arch.sh` and all 7 binary gates in `tools/v
    - **Strict leaf mutex**: `KeyBridgeHub.lock` must **never** be held across any Binder call (`linkToDeath`, `unlinkToDeath`, `FLAG_ONEWAY` callbacks).
 6. **Secrets hygiene**:
    - **Never** read, print, log, or commit `keystore.properties`, `*.jks`, or `~/.config/nix-config/secrets/`.
+7. **Changelog writing convention (`CHANGELOG.md`)**:
+   - Keep `CHANGELOG.md` entries concise in a strict 2-level bullet structure:
+     ```markdown
+     - 概括内容（简短摘要）
+       - 细节 1
+       - 细节 2
+     ```
+   - Top-level bullets (`- ...`) must be short, human-readable summaries (no long class lists or symbol dumps) because `.github/workflows/release.yml` and `oronix-tg-webhook` publish **only top-level bullets** to GitHub Releases and Telegram (stripping indented `  - ...` detail lines to avoid Telegram truncation). Keep deep implementation details in indented sub-bullets or `docs/`.
 
 ---
 
