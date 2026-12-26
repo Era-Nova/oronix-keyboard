@@ -185,6 +185,7 @@ class TestGenReleaseManifest(unittest.TestCase):
         parsed1 = json.loads("{" + proc1.stdout + "}")
         self.assertIn("keybridge", parsed1)
         entry = parsed1["keybridge"]
+        self.assertEqual(entry["id"], "keybridge")
         self.assertEqual(entry["packageName"], "today.honkai.oronix.keybridge")
         self.assertEqual(entry["versionCode"], 29)
         self.assertEqual(entry["versionName"], "1.1.0")
@@ -193,7 +194,6 @@ class TestGenReleaseManifest(unittest.TestCase):
         self.assertEqual(entry["minHostVersionCode"], 24)
         self.assertEqual(entry["protocolVersion"], 1)
         self.assertNotIn("schemaVersion", entry)
-        self.assertNotIn("id", entry)
         self.assertNotIn("generatedAt", entry)
 
         proc2 = self._run_cli("--from-manifest", out_path, "--print-updates-snippet")
@@ -399,6 +399,16 @@ class TestGenReleaseManifest(unittest.TestCase):
 
         # Wrong id rejected
         bad = dict(base, id="usbbridge")
+        with self.assertRaises(ValueError):
+            GEN.validate_release_manifest(bad)
+
+        # raw.githubusercontent.com rejected for releaseUrl (allowed only for apkUrl)
+        bad = dict(base, releaseUrl="https://raw.githubusercontent.com/Era-Nova/oronix-keyboard/main/README.md")
+        with self.assertRaises(ValueError):
+            GEN.validate_release_manifest(bad)
+
+        # Percent-encoded path traversal rejected
+        bad = dict(base, apkUrl="https://github.com/Era-Nova/oronix-keyboard/releases/download/v1.0.0/%2e%2e/a.apk")
         with self.assertRaises(ValueError):
             GEN.validate_release_manifest(bad)
 

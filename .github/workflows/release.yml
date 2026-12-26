@@ -290,20 +290,25 @@ jobs:
 
           META_DIR="$RUNNER_TEMP/release-meta"
           EXISTING_MANIFEST="$RUNNER_TEMP/existing-release-manifest.json"
+          cleanup_meta() {
+            unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0 AUTH_B64 || true
+            rm -rf "$META_DIR" "$EXISTING_MANIFEST"
+          }
+          trap cleanup_meta EXIT
+
           rm -rf "$META_DIR" "$EXISTING_MANIFEST"
           mkdir -p "$META_DIR"
-          trap 'rm -rf "$META_DIR" "$EXISTING_MANIFEST"' EXIT
 
+          SERVER_URL="${GITHUB_SERVER_URL%/}"
           AUTH_B64="$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 | tr -d '\r\n')"
+          echo "::add-mask::${AUTH_B64}"
           export GIT_CONFIG_COUNT=1
-          export GIT_CONFIG_KEY_0="http.${GITHUB_SERVER_URL}/.extraheader"
+          export GIT_CONFIG_KEY_0="http.${SERVER_URL}/.extraheader"
           export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic ${AUTH_B64}"
           export GIT_TERMINAL_PROMPT=0
 
-          REMOTE_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
+          REMOTE_URL="${SERVER_URL}/${GITHUB_REPOSITORY}.git"
           git -C "$META_DIR" init --initial-branch=release-meta
-          git -C "$META_DIR" config user.name "github-actions[bot]"
-          git -C "$META_DIR" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git -C "$META_DIR" remote add origin "$REMOTE_URL"
 
           LS_RC=0
@@ -337,6 +342,12 @@ jobs:
             exit "$CHECK_RC"
           fi
 
+          rm -rf "$META_DIR"
+          mkdir -p "$META_DIR"
+          git -C "$META_DIR" init --initial-branch=release-meta
+          git -C "$META_DIR" config user.name "github-actions[bot]"
+          git -C "$META_DIR" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$META_DIR" remote add origin "$REMOTE_URL"
           cp "$RELEASE_MANIFEST" "$META_DIR/release-manifest.json"
           git -C "$META_DIR" add release-manifest.json
           git -C "$META_DIR" commit --no-gpg-sign -m "chore(release-meta): publish ${TAG} release-manifest.json"

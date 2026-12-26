@@ -92,6 +92,9 @@ def validate_repo_url(repo_url: str) -> str:
         raise ValueError(f"repo_url must not contain query or fragment (got {repo_url!r})")
     if "\\" in parsed.path:
         raise ValueError(f"repo_url must not contain backslashes (got {repo_url!r})")
+    lower_path = parsed.path.lower()
+    if any(tok in lower_path for tok in ("%2e", "%2f", "%5c", "%00")):
+        raise ValueError(f"repo_url contains forbidden percent-encoded path sequence (got {repo_url!r})")
     segments = [seg for seg in parsed.path.split("/") if seg]
     if len(segments) != 2 or any(seg in (".", "..") for seg in segments):
         raise ValueError(f"repo_url must have exact https://github.com/<org>/<repo> path (got {repo_url!r})")
@@ -103,7 +106,7 @@ def validate_repo_url(repo_url: str) -> str:
     return canonical
 
 
-def validate_official_url(url: str, field_name: str) -> str:
+def validate_official_url(url: str, field_name: str, *, allow_raw_host: bool = True) -> str:
     if not isinstance(url, str) or not url:
         raise ValueError(f"{field_name} must be a non-empty string")
     if _has_control_or_whitespace(url):
@@ -113,12 +116,18 @@ def validate_official_url(url: str, field_name: str) -> str:
         raise ValueError(f"{field_name} must use https:// scheme (got {url!r})")
     if "@" in parsed.netloc or parsed.username is not None or parsed.password is not None:
         raise ValueError(f"{field_name} must not contain userinfo (got {url!r})")
+    if parsed.port is not None:
+        raise ValueError(f"{field_name} must not specify an explicit port (got {url!r})")
     if "\\" in parsed.path or parsed.query or parsed.fragment:
         raise ValueError(f"{field_name} contains forbidden path/query/fragment components (got {url!r})")
+    lower_path = parsed.path.lower()
+    if any(tok in lower_path for tok in ("%2e", "%2f", "%5c", "%00")):
+        raise ValueError(f"{field_name} contains forbidden percent-encoded path sequence (got {url!r})")
     path_segments = parsed.path.split("/")
     if any(seg in (".", "..") for seg in path_segments):
         raise ValueError(f"{field_name} must not contain path traversal segments (got {url!r})")
-    if not url.lower().startswith(ALLOWED_OFFICIAL_URL_PREFIXES):
+    prefixes = ALLOWED_OFFICIAL_URL_PREFIXES if allow_raw_host else ALLOWED_REPO_URL_PREFIXES
+    if not url.lower().startswith(prefixes):
         raise ValueError(f"{field_name} is not an allowed official URL: {url!r}")
     return url
 
@@ -313,8 +322,8 @@ def validate_release_manifest(manifest: dict) -> str:
     if not _is_strict_int(size_bytes) or size_bytes <= 0 or size_bytes > MAX_APK_BYTES:
         raise ValueError(f"sizeBytes must be in 1..{MAX_APK_BYTES} (got {size_bytes!r})")
 
-    validate_official_url(manifest.get("apkUrl", ""), "apkUrl")
-    validate_official_url(manifest.get("releaseUrl", ""), "releaseUrl")
+    validate_official_url(manifest.get("apkUrl", ""), "apkUrl", allow_raw_host=True)
+    validate_official_url(manifest.get("releaseUrl", ""), "releaseUrl", allow_raw_host=False)
 
     validate_min_host_version_code(manifest.get("minHostVersionCode"))
 
@@ -423,6 +432,7 @@ def write_text_atomic(path: str, content: str) -> None:
 def format_updates_v1_snippet(manifest: dict) -> str:
     validate_release_manifest(manifest)
     entry = {
+        "id": manifest["id"],
         "packageName": manifest["packageName"],
         "versionCode": manifest["versionCode"],
         "versionName": manifest["versionName"],
